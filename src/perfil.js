@@ -8,7 +8,7 @@ const elXp = document.querySelector('#perfil-xp');
 const elProgreso = document.querySelector('#perfil-progreso');
 
 function nuevoPerfil() {
-  return { nombre: '', xp: 0, mejorPuntaje: 0, estrellas: [0, 0, 0] };
+  return { nombre: '', xp: 0, mejorPuntaje: 0, estrellas: [0, 0, 0], estrellasEnsamble: 0 };
 }
 
 function cargar() {
@@ -42,6 +42,18 @@ function mostrar() {
   elProgreso.style.width = `${(xpEnNivel / XP_POR_NIVEL) * 100}%`;
 }
 
+function sumarXp(puntaje) {
+  const nivelAntes = Math.floor(perfil.xp / XP_POR_NIVEL) + 1;
+  perfil.xp += puntaje;
+  if (puntaje > perfil.mejorPuntaje) perfil.mejorPuntaje = puntaje;
+  const nivelDespues = Math.floor(perfil.xp / XP_POR_NIVEL) + 1;
+  return {
+    xpGanado: puntaje,
+    subioNivel: nivelDespues > nivelAntes,
+    nivel: nivelDespues,
+  };
+}
+
 export function nombreJugador() {
   return perfil.nombre.trim() || 'Estudiante';
 }
@@ -55,24 +67,28 @@ export function retoDesbloqueado(indiceReto) {
 }
 
 export function registrarPartida(puntaje, indiceReto, estrellas) {
-  const nivelAntes = Math.floor(perfil.xp / XP_POR_NIVEL) + 1;
   const estabaAbierto = retoDesbloqueado(indiceReto + 1);
+  const resultado = sumarXp(puntaje);
 
-  perfil.xp += puntaje;
-  if (puntaje > perfil.mejorPuntaje) perfil.mejorPuntaje = puntaje;
   if (estrellas > estrellasDe(indiceReto)) perfil.estrellas[indiceReto] = estrellas;
   guardar();
   mostrar();
 
-  const nivelDespues = Math.floor(perfil.xp / XP_POR_NIVEL) + 1;
   const existeSiguiente = indiceReto + 1 < perfil.estrellas.length;
-
   return {
-    xpGanado: puntaje,
-    subioNivel: nivelDespues > nivelAntes,
-    nivel: nivelDespues,
+    ...resultado,
     desbloqueo: existeSiguiente && !estabaAbierto && retoDesbloqueado(indiceReto + 1),
   };
+}
+
+export function registrarEnsamble(puntaje, estrellas) {
+  const resultado = sumarXp(puntaje);
+
+  if (estrellas > (perfil.estrellasEnsamble || 0)) perfil.estrellasEnsamble = estrellas;
+  guardar();
+  mostrar();
+
+  return resultado;
 }
 
 inputNombre.value = perfil.nombre;

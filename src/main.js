@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { abrirQuiz } from './quiz.js';
 import { componentes } from './componentes.js';
+import { crearEnsamblar } from './ensamblar.js';
 
 const app = document.querySelector('#app');
 const panel = document.querySelector('#panel');
@@ -10,6 +11,7 @@ const panelTitulo = document.querySelector('#panel-titulo');
 const panelTexto = document.querySelector('#panel-texto');
 const inicio = document.querySelector('#inicio');
 const btnAprender = document.querySelector('#btn-aprender');
+const btnEnsamblar = document.querySelector('#btn-ensamblar');
 const btnPreguntas = document.querySelector('#btn-preguntas');
 const btnMenu = document.querySelector('#btn-menu');
 const navegacion = document.querySelector('#navegacion');
@@ -17,6 +19,8 @@ const listaChips = document.querySelector('#nav-lista');
 const btnAnterior = document.querySelector('#btn-anterior');
 const btnSiguiente = document.querySelector('#btn-siguiente');
 const elContador = document.querySelector('#nav-contador');
+
+let modo = 'inicio';
 
 const escena = new THREE.Scene();
 escena.background = new THREE.Color(0x0b1730);
@@ -67,6 +71,9 @@ componentes.forEach((c, i) => {
   chips.push(chip);
 });
 
+// ----- Modo Ensamblar -----
+const ensamblar = crearEnsamblar({ mallas, camara });
+
 // ----- Selección de componentes -----
 const raycaster = new THREE.Raycaster();
 const puntero = new THREE.Vector2();
@@ -105,17 +112,32 @@ btnAnterior.addEventListener('click', () => {
 
 // ----- Pantalla de inicio -----
 btnAprender.addEventListener('click', () => {
+  modo = 'aprender';
   inicio.classList.add('oculto');
   btnMenu.classList.remove('oculto');
   navegacion.classList.remove('oculto');
 });
 
-btnPreguntas.addEventListener('click', () => {
+btnEnsamblar.addEventListener('click', () => {
+  modo = 'ensamblar';
   inicio.classList.add('oculto');
-  abrirQuiz(() => inicio.classList.remove('oculto'));
+  ensamblar.abrir(() => {
+    modo = 'inicio';
+    inicio.classList.remove('oculto');
+  });
+});
+
+btnPreguntas.addEventListener('click', () => {
+  modo = 'quiz';
+  inicio.classList.add('oculto');
+  abrirQuiz(() => {
+    modo = 'inicio';
+    inicio.classList.remove('oculto');
+  });
 });
 
 btnMenu.addEventListener('click', () => {
+  modo = 'inicio';
   deseleccionar();
   btnMenu.classList.add('oculto');
   navegacion.classList.add('oculto');
@@ -128,6 +150,8 @@ renderizador.domElement.addEventListener('pointerdown', (e) => {
 });
 
 renderizador.domElement.addEventListener('pointerup', (e) => {
+  if (modo !== 'aprender') return;
+
   const movimiento = Math.hypot(e.clientX - inicioX, e.clientY - inicioY);
   if (movimiento > 6) return;
 
@@ -146,6 +170,7 @@ renderizador.domElement.addEventListener('pointerup', (e) => {
 
 function animar() {
   controles.update();
+  ensamblar.actualizar();
   renderizador.render(escena, camara);
   requestAnimationFrame(animar);
 }
