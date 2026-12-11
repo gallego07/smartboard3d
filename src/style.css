@@ -320,3 +320,53 @@ button {
   font-size: 56px;
   color: #ffd54a;
 }
+
+/* ----- Navegación del modo Aprender ----- */
+#navegacion {
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #2f80ff;
+  border-radius: 12px;
+  background: rgba(15, 30, 60, 0.92);
+  color: #ffffff;
+}
+
+#btn-anterior,
+#btn-siguiente {
+  min-width: 130px;
+  min-height: 56px;
+  font-size: 18px;
+}
+
+#nav-lista {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  padding: 4px 2px;
+  overflow-x: auto;
+}
+
+.chip {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 16px;
+  background: #16294d;
+  border: 3px solid #2f80ff;
+}
+
+.chip.activo {
+  background: #2f80ff;
+}
+
+#nav-contador {
+  min-width: 56px;
+  font-size: 18px;
+  text-align: center;
+}

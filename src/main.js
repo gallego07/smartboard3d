@@ -2,6 +2,7 @@ import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { abrirQuiz } from './quiz.js';
+import { componentes } from './componentes.js';
 
 const app = document.querySelector('#app');
 const panel = document.querySelector('#panel');
@@ -11,6 +12,11 @@ const inicio = document.querySelector('#inicio');
 const btnAprender = document.querySelector('#btn-aprender');
 const btnPreguntas = document.querySelector('#btn-preguntas');
 const btnMenu = document.querySelector('#btn-menu');
+const navegacion = document.querySelector('#navegacion');
+const listaChips = document.querySelector('#nav-lista');
+const btnAnterior = document.querySelector('#btn-anterior');
+const btnSiguiente = document.querySelector('#btn-siguiente');
+const elContador = document.querySelector('#nav-contador');
 
 const escena = new THREE.Scene();
 escena.background = new THREE.Color(0x0b1730);
@@ -38,81 +44,27 @@ const placa = new THREE.Mesh(
 );
 escena.add(placa);
 
-// ----- Los componentes -----
-const componentes = [
-  {
-    nombre: 'Zócalo CPU',
-    descripcion: 'Es el lugar donde se instala el procesador. Permite la comunicación entre la CPU y la tarjeta madre.',
-    color: 0xc9a227, tamano: [1.6, 0.3, 1.6], posicion: [-0.5, -0.8],
-  },
-  {
-    nombre: 'Ranuras RAM',
-    descripcion: 'Aquí se instalan los módulos de memoria RAM, que guardan temporalmente los datos y programas que el computador está usando.',
-    color: 0x2e8b57, tamano: [0.5, 0.3, 2.4], posicion: [1.5, -0.8],
-  },
-  {
-    nombre: 'Chipset',
-    descripcion: 'Coordina la comunicación entre el procesador, la memoria y los demás componentes de la tarjeta madre.',
-    color: 0x9aa4b2, tamano: [0.9, 0.2, 0.9], posicion: [0.2, 1.4],
-  },
-  {
-    nombre: 'Ranura PCIe',
-    descripcion: 'Permite conectar tarjetas de expansión, como la tarjeta gráfica, la de red o la de sonido.',
-    color: 0xb04a8f, tamano: [3.2, 0.2, 0.3], posicion: [-0.8, 2.4],
-  },
-  {
-    nombre: 'Conector 24 pines',
-    descripcion: 'Recibe la energía de la fuente de poder y la reparte a toda la tarjeta madre.',
-    color: 0xe8e8e8, tamano: [0.4, 0.4, 1.4], posicion: [2.5, -0.8],
-  },
-  {
-    nombre: 'Puertos I/O',
-    descripcion: 'Puertos de entrada y salida, como USB, video, red y audio, para conectar dispositivos externos.',
-    color: 0xd9534f, tamano: [0.5, 0.8, 1.8], posicion: [-2.7, -0.5],
-  },
-  {
-    nombre: 'Conectores SATA',
-    descripcion: 'Permiten conectar discos duros, SSD y unidades ópticas a la tarjeta madre para guardar y leer información.',
-    color: 0x3498db, tamano: [0.9, 0.2, 0.5], posicion: [1.9, 1.2],
-  },
-  {
-    nombre: 'Ranura M.2',
-    descripcion: 'Permite instalar un SSD pequeño con forma de tarjeta alargada, muy rápido, directamente sobre la tarjeta madre.',
-    color: 0x1abc9c, tamano: [1.2, 0.15, 0.3], posicion: [1.6, 2.4],
-  },
-  {
-    nombre: 'Pila de la BIOS',
-    descripcion: 'Es una pila de botón que mantiene la hora y la configuración de la BIOS cuando el computador está apagado.',
-    color: 0xff8c42, tamano: [0.5, 0.2, 0.5], posicion: [-1.8, 1.3],
-  },
-  {
-    nombre: 'Energía CPU 8 pines',
-    descripcion: 'Entrega energía extra al procesador desde la fuente de poder.',
-    color: 0xf0e68c, tamano: [0.9, 0.25, 0.35], posicion: [0.6, -2.5],
-  },
-  {
-    nombre: 'VRM',
-    descripcion: 'Módulo regulador de voltaje: convierte y estabiliza la energía que recibe el procesador.',
-    color: 0x8e6bbf, tamano: [1.4, 0.3, 0.4], posicion: [-1.8, -2.1],
-  },
-  {
-    nombre: 'Panel frontal',
-    descripcion: 'Conecta el botón de encendido, el de reinicio y las luces de la caja del computador a la tarjeta madre.',
-    color: 0xa3e635, tamano: [0.8, 0.15, 0.4], posicion: [2.3, -2.4],
-  },
-];
-
+// ----- Piezas 3D y botones de navegación -----
 const mallas = [];
+const chips = [];
+let actual = -1;
 
-componentes.forEach((c) => {
+componentes.forEach((c, i) => {
   const malla = new THREE.Mesh(
     new THREE.BoxGeometry(...c.tamano),
     new THREE.MeshStandardMaterial({ color: c.color })
   );
   malla.position.set(c.posicion[0], 0.1 + c.tamano[1] / 2, c.posicion[1]);
-  malla.userData = c;
   escena.add(malla);
   mallas.push(malla);
+
+  const chip = document.createElement('button');
+  chip.className = 'chip';
+  chip.textContent = c.nombre;
+  chip.style.borderColor = '#' + c.color.toString(16).padStart(6, '0');
+  chip.addEventListener('click', () => seleccionar(i));
+  listaChips.appendChild(chip);
+  chips.push(chip);
 });
 
 // ----- Selección de componentes -----
@@ -121,23 +73,41 @@ const puntero = new THREE.Vector2();
 let inicioX = 0;
 let inicioY = 0;
 
-function seleccionar(malla) {
-  mallas.forEach((m) => m.material.emissive.set(0x000000));
-  malla.material.emissive.set(0x555555);
-  panelTitulo.textContent = malla.userData.nombre;
-  panelTexto.textContent = malla.userData.descripcion;
+function seleccionar(i) {
+  actual = i;
+  const c = componentes[i];
+  mallas.forEach((m, j) => m.material.emissive.set(j === i ? 0x555555 : 0x000000));
+  chips.forEach((chip, j) => chip.classList.toggle('activo', j === i));
+  panelTitulo.textContent = c.nombre;
+  panelTexto.textContent = c.descripcion;
+  elContador.textContent = `${i + 1} / ${componentes.length}`;
   panel.classList.remove('oculto');
+  chips[i].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
 }
 
 function deseleccionar() {
+  actual = -1;
   mallas.forEach((m) => m.material.emissive.set(0x000000));
+  chips.forEach((chip) => chip.classList.remove('activo'));
+  elContador.textContent = `0 / ${componentes.length}`;
   panel.classList.add('oculto');
 }
+
+deseleccionar();
+
+btnSiguiente.addEventListener('click', () => {
+  seleccionar((actual + 1) % componentes.length);
+});
+
+btnAnterior.addEventListener('click', () => {
+  seleccionar(actual <= 0 ? componentes.length - 1 : actual - 1);
+});
 
 // ----- Pantalla de inicio -----
 btnAprender.addEventListener('click', () => {
   inicio.classList.add('oculto');
   btnMenu.classList.remove('oculto');
+  navegacion.classList.remove('oculto');
 });
 
 btnPreguntas.addEventListener('click', () => {
@@ -148,6 +118,7 @@ btnPreguntas.addEventListener('click', () => {
 btnMenu.addEventListener('click', () => {
   deseleccionar();
   btnMenu.classList.add('oculto');
+  navegacion.classList.add('oculto');
   inicio.classList.remove('oculto');
 });
 
@@ -167,7 +138,7 @@ renderizador.domElement.addEventListener('pointerup', (e) => {
   const impactos = raycaster.intersectObjects(mallas);
 
   if (impactos.length > 0) {
-    seleccionar(impactos[0].object);
+    seleccionar(mallas.indexOf(impactos[0].object));
   } else {
     deseleccionar();
   }
