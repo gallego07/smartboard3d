@@ -1,5 +1,6 @@
 import { retos } from './preguntas.js';
 import { registrarPartida, nombreJugador, estrellasDe, retoDesbloqueado } from './perfil.js';
+import { sonido } from './sonido.js';
 
 const TIEMPO_POR_PREGUNTA = 20;
 const VIDAS_INICIALES = 3;
@@ -103,6 +104,7 @@ function mostrarPregunta() {
   reloj = setInterval(() => {
     tiempo -= 1;
     elTiempo.textContent = `⏱ ${tiempo}s`;
+    if (tiempo <= 5 && tiempo > 0) sonido.tic();
     if (tiempo <= 0) responder(-1, null);
   }, 1000);
 }
@@ -117,9 +119,11 @@ function responder(i, boton) {
   botones[p.correcta].classList.add('correcta');
 
   if (i === p.correcta) {
+    sonido.acierto();
     aciertos += 1;
     puntaje += PUNTOS_ACIERTO + tiempo * 5;
   } else {
+    sonido.error();
     vidas -= 1;
     if (boton) boton.classList.add('incorrecta');
   }
@@ -143,6 +147,9 @@ function terminar() {
 
   const estrellas = vidas > 0 ? vidas : 0;
   const resultado = registrarPartida(puntaje, retoActual, estrellas);
+
+  if (vidas > 0) sonido.victoria();
+  else sonido.derrota();
 
   elFinalEstrellas.textContent = '★'.repeat(estrellas) + '☆'.repeat(3 - estrellas);
   elFinalTitulo.textContent = vidas > 0 ? '¡Reto completado!' : 'Se acabaron las vidas';

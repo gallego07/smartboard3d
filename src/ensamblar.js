@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { componentes } from './componentes.js';
 import { registrarEnsamble, nombreJugador } from './perfil.js';
+import { sonido } from './sonido.js';
 
 const TIEMPO_TOTAL = 120;
 const VIDAS_INICIALES = 3;
@@ -57,6 +58,7 @@ export function crearEnsamblar({ mallas, camara }) {
   }
 
   function acertar(ficha, i) {
+    sonido.acierto();
     puntaje += PUNTOS_ACIERTO;
     mallas[i].material.emissive.set(0x1e8e4e);
 
@@ -75,6 +77,7 @@ export function crearEnsamblar({ mallas, camara }) {
 
   function fallar(ficha, destino) {
     vidas -= 1;
+    sonido.error();
     const malla = mallas[destino];
     malla.material.emissive.set(0xb3263a);
     setTimeout(() => malla.material.emissive.set(0x000000), 400);
@@ -152,6 +155,9 @@ export function crearEnsamblar({ mallas, camara }) {
     const estrellas = gano ? vidas : 0;
     const resultado = registrarEnsamble(puntaje, estrellas);
 
+    if (gano) sonido.victoria();
+    else sonido.derrota();
+
     elFinalEstrellas.textContent = '★'.repeat(estrellas) + '☆'.repeat(3 - estrellas);
     if (gano) {
       elFinalTitulo.textContent = '¡Placa completa!';
@@ -191,6 +197,7 @@ export function crearEnsamblar({ mallas, camara }) {
     reloj = setInterval(() => {
       tiempo -= 1;
       elTiempo.textContent = `⏱ ${tiempo}s`;
+      if (tiempo <= 10 && tiempo > 0) sonido.tic();
       if (tiempo <= 0) terminar(false);
     }, 1000);
   }
