@@ -26,7 +26,13 @@ const escena = new THREE.Scene();
 escena.background = new THREE.Color(0x0b1730);
 
 const camara = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-camara.position.set(0, 6, 7);
+
+function ajustarCamara() {
+  const proporcion = window.innerWidth / window.innerHeight;
+  const alejar = Math.max(1, 0.8 / proporcion);
+  camara.position.set(0, 6 * alejar, 7 * alejar);
+}
+ajustarCamara();
 
 const renderizador = new THREE.WebGLRenderer({ antialias: true });
 renderizador.setSize(window.innerWidth, window.innerHeight);
@@ -179,5 +185,6 @@ animar();
 window.addEventListener('resize', () => {
   camara.aspect = window.innerWidth / window.innerHeight;
   camara.updateProjectionMatrix();
+  ajustarCamara();
   renderizador.setSize(window.innerWidth, window.innerHeight);
 });

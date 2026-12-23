@@ -11,16 +11,33 @@ try {
 
 function obtenerContexto() {
   if (!contexto) {
-    contexto = new (window.AudioContext || window.webkitAudioContext)();
+    const Motor = window.AudioContext || window.webkitAudioContext;
+    if (!Motor) return null;
+    contexto = new Motor();
   }
   if (contexto.state === 'suspended') contexto.resume();
   return contexto;
 }
 
-function tono(frecuencia, duracion, { tipo = 'sine', inicio = 0, volumen = 0.15 } = {}) {
+function desbloquear() {
+  const c = obtenerContexto();
+  if (!c) return;
+  const buffer = c.createBuffer(1, 1, 22050);
+  const fuente = c.createBufferSource();
+  fuente.buffer = buffer;
+  fuente.connect(c.destination);
+  fuente.start(0);
+}
+
+['pointerup', 'touchend', 'click'].forEach((evento) => {
+  document.addEventListener(evento, desbloquear, { once: true });
+});
+
+function tono(frecuencia, duracion, { tipo = 'sine', inicio = 0, volumen = 0.3 } = {}) {
   if (silenciado) return;
 
   const c = obtenerContexto();
+  if (!c) return;
   const t0 = c.currentTime + inicio;
 
   const oscilador = c.createOscillator();
@@ -46,8 +63,8 @@ export const sonido = {
     tono(880, 0.22, { inicio: 0.1 });
   },
   error: () => {
-    tono(220, 0.25, { tipo: 'sawtooth', volumen: 0.1 });
-    tono(165, 0.3, { tipo: 'sawtooth', volumen: 0.1, inicio: 0.15 });
+    tono(220, 0.25, { tipo: 'sawtooth', volumen: 0.2 });
+    tono(165, 0.3, { tipo: 'sawtooth', volumen: 0.2, inicio: 0.15 });
   },
   victoria: () => {
     [523, 659, 784, 1047].forEach((f, i) => tono(f, 0.25, { inicio: i * 0.12 }));
@@ -55,7 +72,7 @@ export const sonido = {
   derrota: () => {
     [392, 330, 262].forEach((f, i) => tono(f, 0.3, { tipo: 'triangle', inicio: i * 0.18 }));
   },
-  tic: () => tono(900, 0.05, { tipo: 'square', volumen: 0.06 }),
+  tic: () => tono(900, 0.05, { tipo: 'square', volumen: 0.1 }),
 };
 
 const btnSonido = document.querySelector('#btn-sonido');
