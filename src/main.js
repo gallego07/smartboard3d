@@ -4,6 +4,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { abrirQuiz } from './quiz.js';
 import { componentes } from './componentes.js';
 import { crearEnsamblar } from './ensamblar.js';
+import { crearModelo, iluminar } from './modelos.js';
+import { darAmbiente, texturaPlaca } from './realismo.js';
+import { crearAprender } from './aprender.js';
 
 const app = document.querySelector('#app');
 const panel = document.querySelector('#panel');
@@ -23,7 +26,6 @@ const elContador = document.querySelector('#nav-contador');
 let modo = 'inicio';
 
 const escena = new THREE.Scene();
-escena.background = new THREE.Color(0x0b1730);
 
 const camara = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
 
@@ -34,25 +36,41 @@ function ajustarCamara() {
 }
 ajustarCamara();
 
-const renderizador = new THREE.WebGLRenderer({ antialias: true });
+const renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderizador.setSize(window.innerWidth, window.innerHeight);
-renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
 app.appendChild(renderizador.domElement);
+darAmbiente(renderizador, escena);
+renderizador.shadowMap.enabled = true;
 
 const controles = new OrbitControls(camara, renderizador.domElement);
 controles.enableDamping = true;
 
 const luz = new THREE.DirectionalLight(0xffffff, 2);
 luz.position.set(3, 6, 5);
+luz.castShadow = true;
+luz.shadow.mapSize.set(1024, 1024);
+luz.shadow.normalBias = 0.02;
 escena.add(luz);
-escena.add(new THREE.AmbientLight(0xffffff, 0.6));
+escena.add(new THREE.AmbientLight(0xffffff, 0.2));
 
 // ----- La placa base -----
 const placa = new THREE.Mesh(
   new THREE.BoxGeometry(6, 0.2, 6),
-  new THREE.MeshStandardMaterial({ color: 0x1b2a41 })
+  new THREE.MeshStandardMaterial({ color: 0x0f4a35, roughness: 0.6 })
 );
+placa.receiveShadow = true;
 escena.add(placa);
+
+// Cara superior con el dibujo del circuito
+const cara = new THREE.Mesh(
+  new THREE.PlaneGeometry(6, 6),
+  new THREE.MeshStandardMaterial({ map: texturaPlaca(), roughness: 0.6 })
+);
+cara.rotation.x = -Math.PI / 2;
+cara.position.y = 0.101;
+cara.receiveShadow = true;
+escena.add(cara);
 
 // ----- Piezas 3D y botones de navegación -----
 const mallas = [];
@@ -60,11 +78,9 @@ const chips = [];
 let actual = -1;
 
 componentes.forEach((c, i) => {
-  const malla = new THREE.Mesh(
-    new THREE.BoxGeometry(...c.tamano),
-    new THREE.MeshStandardMaterial({ color: c.color })
-  );
-  malla.position.set(c.posicion[0], 0.1 + c.tamano[1] / 2, c.posicion[1]);
+  const malla = crearModelo(c);
+  malla.position.set(c.posicion[0], 0.1, c.posicion[1]);
+  malla.traverse((parte) => (parte.userData.indice = i));
   escena.add(malla);
   mallas.push(malla);
 
@@ -78,9 +94,10 @@ componentes.forEach((c, i) => {
 });
 
 // ----- Modo Ensamblar -----
-const ensamblar = crearEnsamblar({ mallas, camara });
+const ensamblar = crearEnsamblar({ mallas, camara, escena });
 
 // ----- Selección de componentes -----
+const aprender = crearAprender({ camara, controles, mallas, chips });
 const raycaster = new THREE.Raycaster();
 const puntero = new THREE.Vector2();
 let inicioX = 0;
@@ -89,21 +106,23 @@ let inicioY = 0;
 function seleccionar(i) {
   actual = i;
   const c = componentes[i];
-  mallas.forEach((m, j) => m.material.emissive.set(j === i ? 0x555555 : 0x000000));
+  mallas.forEach((m, j) => iluminar(m, j === i ? 0x444444 : 0x000000));
   chips.forEach((chip, j) => chip.classList.toggle('activo', j === i));
   panelTitulo.textContent = c.nombre;
   panelTexto.textContent = c.descripcion;
   elContador.textContent = `${i + 1} / ${componentes.length}`;
   panel.classList.remove('oculto');
+  aprender.mostrar(i);
   chips[i].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
 }
 
 function deseleccionar() {
   actual = -1;
-  mallas.forEach((m) => m.material.emissive.set(0x000000));
+  mallas.forEach((m) => iluminar(m, 0x000000));
   chips.forEach((chip) => chip.classList.remove('activo'));
   elContador.textContent = `0 / ${componentes.length}`;
   panel.classList.add('oculto');
+  aprender.salir();
 }
 
 deseleccionar();
@@ -168,7 +187,7 @@ renderizador.domElement.addEventListener('pointerup', (e) => {
   const impactos = raycaster.intersectObjects(mallas);
 
   if (impactos.length > 0) {
-    seleccionar(mallas.indexOf(impactos[0].object));
+    seleccionar(impactos[0].object.userData.indice);
   } else {
     deseleccionar();
   }
@@ -176,8 +195,9 @@ renderizador.domElement.addEventListener('pointerup', (e) => {
 
 function animar() {
   controles.update();
+  aprender.actualizar();
   ensamblar.actualizar();
-  renderizador.render(escena, camara);
+ if (modo === 'aprender' || modo === 'ensamblar') renderizador.render(escena, camara);
   requestAnimationFrame(animar);
 }
 animar();

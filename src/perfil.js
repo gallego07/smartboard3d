@@ -1,14 +1,22 @@
+import { sonido } from './sonido.js';
+
 const CLAVE = 'smartboard3d-perfil';
 const XP_POR_NIVEL = 700;
 
 const inputNombre = document.querySelector('#perfil-nombre');
+const inputCorreo = document.querySelector('#perfil-correo');
+const formulario = document.querySelector('#registro');
+const carne = document.querySelector('#carne');
+const elAvatar = document.querySelector('#carne-avatar');
+const elSaludo = document.querySelector('#carne-saludo');
+const btnCambiar = document.querySelector('#btn-cambiar');
 const elNivel = document.querySelector('#perfil-nivel');
 const elMejor = document.querySelector('#perfil-mejor');
 const elXp = document.querySelector('#perfil-xp');
 const elProgreso = document.querySelector('#perfil-progreso');
 
 function nuevoPerfil() {
-  return { nombre: '', xp: 0, mejorPuntaje: 0, estrellas: [0, 0, 0], estrellasEnsamble: 0 };
+  return { nombre: '', correo: '', avatar: '🚀', xp: 0, mejorPuntaje: 0, estrellas: [0, 0, 0], estrellasEnsamble: 0 };
 }
 
 function cargar() {
@@ -54,6 +62,13 @@ function sumarXp(puntaje) {
   };
 }
 
+// Suma XP por aprender, sin cambiar el mejor puntaje
+export function sumarExperiencia(puntos) {
+  perfil.xp += puntos;
+  guardar();
+  mostrar();
+}
+
 export function nombreJugador() {
   return perfil.nombre.trim() || 'Estudiante';
 }
@@ -91,10 +106,35 @@ export function registrarEnsamble(puntaje, estrellas) {
   return resultado;
 }
 
-inputNombre.value = perfil.nombre;
-inputNombre.addEventListener('input', () => {
-  perfil.nombre = inputNombre.value;
+// Muestra el formulario o el carné, según si ya hay un nombre
+function mostrarCarne() {
+  const registrado = perfil.nombre.trim() !== '';
+  formulario.classList.toggle('oculto', registrado);
+  carne.classList.toggle('oculto', !registrado);
+  elAvatar.textContent = perfil.avatar;
+  elSaludo.textContent = `¡Hola, ${perfil.nombre}!`;
+}
+
+formulario.addEventListener('submit', (e) => {
+  e.preventDefault(); // evita que la página se recargue
+  const nombre = inputNombre.value.trim();
+  if (!nombre) return;
+  perfil.nombre = nombre;
+  perfil.correo = inputCorreo.value.trim();
+  perfil.avatar = formulario.elements.avatar.value;
   guardar();
+  mostrarCarne();
+  sonido.victoria();
 });
 
+btnCambiar.addEventListener('click', () => {
+  formulario.classList.remove('oculto');
+  carne.classList.add('oculto');
+});
+
+inputNombre.value = perfil.nombre;
+inputCorreo.value = perfil.correo;
+formulario.elements.avatar.value = perfil.avatar;
+
+mostrarCarne();
 mostrar();

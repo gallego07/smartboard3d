@@ -58,6 +58,9 @@ function tono(frecuencia, duracion, { tipo = 'sine', inicio = 0, volumen = 0.3 }
 
 export const sonido = {
   clic: () => tono(600, 0.08, { tipo: 'triangle' }),
+  entrar: () => {
+    [392, 523, 784].forEach((f, i) => tono(f, 0.18, { tipo: 'triangle', inicio: i * 0.08 }));
+  },
   acierto: () => {
     tono(660, 0.12);
     tono(880, 0.22, { inicio: 0.1 });
@@ -95,7 +98,19 @@ btnSonido.addEventListener('click', () => {
 
 document.addEventListener('click', (e) => {
   if (e.target.closest('#btn-sonido')) return;
-  if (e.target.closest('button')) sonido.clic();
+  if (e.target.closest('#btn-aprender, #btn-ensamblar, #btn-preguntas')) sonido.entrar();
+  else if (e.target.closest('button')) sonido.clic();
 });
+
+// ----- Música de fondo suave -----
+const MELODIA = [262, 330, 392, 330, 220, 262, 330, 262, 175, 220, 262, 220, 196, 247, 294, 247];
+let paso = 0;
+
+setInterval(() => {
+  // Solo suena después del primer toque y con la pestaña a la vista
+  if (!contexto || contexto.state !== 'running' || document.hidden) return;
+  tono(MELODIA[paso % MELODIA.length], 0.5, { volumen: 0.06 });
+  paso += 1;
+}, 400);
 
 pintarBoton();

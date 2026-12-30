@@ -10,16 +10,34 @@
     <div id="app"></div>
 
     <div id="inicio">
+      <img id="logo" src="/src/assets/logo.svg" alt="Logo de SMARTBOARD 3D" />
       <h1>SMARTBOARD <span>3D</span></h1>
       <p class="lema">Aprende · Explora · Conecta</p>
       <p class="texto">Explora la mainboard, conoce sus componentes y domina sus conexiones.</p>
       <div class="botones">
-        <button id="btn-aprender">APRENDER</button>
-        <button id="btn-ensamblar">ENSAMBLAR</button>
-        <button id="btn-preguntas">PREGUNTAS</button>
+        <button id="btn-aprender">📘 APRENDER</button>
+        <button id="btn-ensamblar">🧩 ENSAMBLAR</button>
+        <button id="btn-preguntas">❓ PREGUNTAS</button>
       </div>
       <div id="perfil">
-        <input id="perfil-nombre" type="text" maxlength="20" placeholder="Escribe tu nombre" />
+        <form id="registro">
+          <h3>🎓 Crea tu carné de técnico</h3>
+          <input id="perfil-nombre" type="text" maxlength="20" placeholder="Tu nombre" required />
+          <input id="perfil-correo" type="email" maxlength="40" placeholder="Correo (opcional, puede ser inventado)" />
+          <div id="avatares">
+            <label><input type="radio" name="avatar" value="🚀" checked /><span>🚀</span></label>
+            <label><input type="radio" name="avatar" value="🤖" /><span>🤖</span></label>
+            <label><input type="radio" name="avatar" value="🦊" /><span>🦊</span></label>
+            <label><input type="radio" name="avatar" value="🦄" /><span>🦄</span></label>
+          </div>
+          <button id="btn-entrar">✨ ¡Entrar!</button>
+        </form>
+        <div id="carne" class="oculto">
+          <div id="carne-avatar"></div>
+          <div id="carne-saludo"></div>
+          <p>Tu misión de hoy: dominar la placa base ⚡</p>
+          <button id="btn-cambiar">Editar mi carné</button>
+        </div>
         <div id="perfil-datos">
           <span id="perfil-nivel"></span>
           <span id="perfil-mejor"></span>
@@ -97,7 +115,7 @@
       <p id="panel-texto"></p>
     </div>
 
-        <button id="btn-sonido" aria-label="Silenciar">🔊</button>
+    <button id="btn-sonido" aria-label="Silenciar">🔊</button>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

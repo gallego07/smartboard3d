@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="390" viewBox="0 0 440 390" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+
+<!-- Pistas de circuito -->
+<g stroke="#2f80ff" stroke-opacity=".22" stroke-width="2">
+<path d="M0 120h60l20 20h70M250 0v80l20 20h50M440 140h-60l-25 25v40M110 390v-40l25-25h30M200 250h60l20 20v60"/>
+<circle cx="150" cy="140" r="4"/>
+<circle cx="320" cy="100" r="4"/>
+<circle cx="355" cy="205" r="4"/>
+<circle cx="165" cy="325" r="4"/>
+<circle cx="280" cy="330" r="4"/>
+</g>
+
+<!-- Chip azul -->
+<g transform="translate(60 60) rotate(-12)" stroke="#4f9dff" stroke-opacity=".55">
+<rect x="-18" y="-18" width="36" height="36" rx="5"/>
+<rect x="-8" y="-8" width="16" height="16"/>
+<path d="M-9 -18v-9M-9 18v9M-18 -9h-9M18 -9h9"/>
+<path d="M0 -18v-9M0 18v9M-18 0h-9M18 0h9"/>
+<path d="M9 -18v-9M9 18v9M-18 9h-9M18 9h9"/>
+</g>
+
+<!-- Wifi -->
+<g transform="translate(200 45) rotate(8)" stroke="#43d17b" stroke-opacity=".55">
+<path d="M-26 -6q26-24 52 0M-17 5q17-15 34 0M-8 15q8-7 16 0"/>
+<circle cy="23" r="3"/>
+</g>
+
+<!-- Mouse -->
+<g transform="translate(340 75) rotate(20)" stroke="#ff8ac6" stroke-opacity=".55">
+<rect x="-15" y="-24" width="30" height="48" rx="15"/>
+<path d="M0 -24v18M-15 -6h30"/>
+</g>
+
+<!-- Bombillo -->
+<g transform="translate(120 180) rotate(-8)" stroke="#ffd54a" stroke-opacity=".55">
+<circle cy="-6" r="17"/>
+<path d="M-8 9v9h16V9M-6 24h12M-28 -6h-6M28 -6h6M0 -29v-6"/>
+</g>
+
+<!-- Memoria RAM -->
+<g transform="translate(275 185) rotate(-18)" stroke="#2dd4bf" stroke-opacity=".55">
+<rect x="-30" y="-11" width="60" height="22" rx="2"/>
+<rect x="-24" y="-6" width="9" height="10"/>
+<rect x="-10" y="-6" width="9" height="10"/>
+<rect x="4" y="-6" width="9" height="10"/>
+<rect x="17" y="-6" width="9" height="10"/>
+<path d="M-24 11v5M-12 11v5M12 11v5M24 11v5"/>
+</g>
+
+<!-- Engranaje -->
+<g transform="translate(390 215)" stroke="#b794f6" stroke-opacity=".55">
+<circle r="8"/>
+<circle r="17"/>
+<path d="M0 -17v-8"/>
+<path d="M0 -17v-8" transform="rotate(45)"/>
+<path d="M0 -17v-8" transform="rotate(90)"/>
+<path d="M0 -17v-8" transform="rotate(135)"/>
+<path d="M0 -17v-8" transform="rotate(180)"/>
+<path d="M0 -17v-8" transform="rotate(225)"/>
+<path d="M0 -17v-8" transform="rotate(270)"/>
+<path d="M0 -17v-8" transform="rotate(315)"/>
+</g>
+
+<!-- Computador -->
+<g transform="translate(55 310) rotate(6)" stroke="#2dd4bf" stroke-opacity=".55">
+<rect x="-28" y="-22" width="56" height="36" rx="4"/>
+<path d="M0 14v10M-14 24h28M-14 -10l-7 6 7 6M14 -10l7 6-7 6"/>
+</g>
+
+<!-- Memoria USB -->
+<g transform="translate(195 315) rotate(30)" stroke="#ff8c42" stroke-opacity=".55">
+<rect x="-11" y="-4" width="22" height="28" rx="3"/>
+<path d="M-7 -4v-18h14v18M-3 -15v3M3 -15v3"/>
+</g>
+
+<!-- Chip verde -->
+<g transform="translate(330 330) rotate(15)" stroke="#43d17b" stroke-opacity=".55">
+<rect x="-18" y="-18" width="36" height="36" rx="5"/>
+<rect x="-8" y="-8" width="16" height="16"/>
+<path d="M-9 -18v-9M-9 18v9M-18 -9h-9M18 -9h9"/>
+<path d="M0 -18v-9M0 18v9M-18 0h-9M18 0h9"/>
+<path d="M9 -18v-9M9 18v9M-18 9h-9M18 9h9"/>
+</g>
+</svg>
