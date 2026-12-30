@@ -5,23 +5,41 @@
     <link rel="icon" type="image/svg+xml" href="/smartboard3d/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SMARTBOARD 3D</title>
-    <script type="module" crossorigin src="/smartboard3d/assets/index-D9-PKvRR.js"></script>
-    <link rel="stylesheet" crossorigin href="/smartboard3d/assets/index-DY0aImLE.css">
+    <script type="module" crossorigin src="/smartboard3d/assets/index-uCB7xiw-.js"></script>
+    <link rel="stylesheet" crossorigin href="/smartboard3d/assets/index-CLCBBFlc.css">
   </head>
   <body>
     <div id="app"></div>
 
     <div id="inicio">
+      <img id="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj4NCiAgPGRlZnM+DQogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjb2xvciIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMjJkM2VlIi8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhODU1ZjciLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KICA8L2RlZnM+DQogIDxwYXRoIHN0cm9rZT0iI2ZmZDU0YSIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGQ9Ik03MCAzNFYxMk0xMDAgMzRWMTJNMTMwIDM0VjEyTTcwIDE4OHYtMjJNMTAwIDE4OHYtMjJNMTMwIDE4OHYtMjJNMzQgNzBIMTJNMzQgMTAwSDEyTTM0IDEzMEgxMk0xODggNzBoLTIyTTE4OCAxMDBoLTIyTTE4OCAxMzBoLTIyIi8+DQogIDxyZWN0IHg9IjM0IiB5PSIzNCIgd2lkdGg9IjEzMiIgaGVpZ2h0PSIxMzIiIHJ4PSIyNCIgZmlsbD0idXJsKCNjb2xvcikiLz4NCiAgPHJlY3QgeD0iNTAiIHk9IjUwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjE0IiBmaWxsPSIjMGIxNzMwIi8+DQogIDx0ZXh0IHg9IjEwMCIgeT0iMTIwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTYiIGZvbnQtd2VpZ2h0PSJib2xkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIj4zRDwvdGV4dD4NCjwvc3ZnPg==" alt="Logo de SMARTBOARD 3D" />
       <h1>SMARTBOARD <span>3D</span></h1>
       <p class="lema">Aprende · Explora · Conecta</p>
       <p class="texto">Explora la mainboard, conoce sus componentes y domina sus conexiones.</p>
       <div class="botones">
-        <button id="btn-aprender">APRENDER</button>
-        <button id="btn-ensamblar">ENSAMBLAR</button>
-        <button id="btn-preguntas">PREGUNTAS</button>
+        <button id="btn-aprender">📘 APRENDER</button>
+        <button id="btn-ensamblar">🧩 ENSAMBLAR</button>
+        <button id="btn-preguntas">❓ PREGUNTAS</button>
       </div>
       <div id="perfil">
-        <input id="perfil-nombre" type="text" maxlength="20" placeholder="Escribe tu nombre" />
+        <form id="registro">
+          <h3>🎓 Crea tu carné de técnico</h3>
+          <input id="perfil-nombre" type="text" maxlength="20" placeholder="Tu nombre" required />
+          <input id="perfil-correo" type="email" maxlength="40" placeholder="Correo (opcional, puede ser inventado)" />
+          <div id="avatares">
+            <label><input type="radio" name="avatar" value="🚀" checked /><span>🚀</span></label>
+            <label><input type="radio" name="avatar" value="🤖" /><span>🤖</span></label>
+            <label><input type="radio" name="avatar" value="🦊" /><span>🦊</span></label>
+            <label><input type="radio" name="avatar" value="🦄" /><span>🦄</span></label>
+          </div>
+          <button id="btn-entrar">✨ ¡Entrar!</button>
+        </form>
+        <div id="carne" class="oculto">
+          <div id="carne-avatar"></div>
+          <div id="carne-saludo"></div>
+          <p>Tu misión de hoy: dominar la placa base ⚡</p>
+          <button id="btn-cambiar">Editar mi carné</button>
+        </div>
         <div id="perfil-datos">
           <span id="perfil-nivel"></span>
           <span id="perfil-mejor"></span>
@@ -99,6 +117,6 @@
       <p id="panel-texto"></p>
     </div>
 
-        <button id="btn-sonido" aria-label="Silenciar">🔊</button>
+    <button id="btn-sonido" aria-label="Silenciar">🔊</button>
   </body>
 </html>
